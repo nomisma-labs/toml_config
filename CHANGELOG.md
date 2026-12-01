@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-02
+
+- Pin `base` v0.7.1 and use its 0.7 package for installed consumers.
+
 ## [0.2.2] - 2026-11-24
 
 - Support CMake 4.5 native `import std` and retain CMake 4.4 support through cmake_template v0.14.1.
