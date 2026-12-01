@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+- Map `nom::config_path` fields to TOML strings, with home-prefix expansion on read.
+
 ## [0.2.3] - 2026-12-02
 
 - Pin `base` v0.7.1 and use its 0.7 package for installed consumers.

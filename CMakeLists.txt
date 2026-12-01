@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 4.4)
 include(cmake/kit/std_modules.cmake)
 
 project(toml_config
-    VERSION 0.2.3
+    VERSION 0.3.0
     DESCRIPTION "Nomisma application configuration"
     LANGUAGES CXX)
 
