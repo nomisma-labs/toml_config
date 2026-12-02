@@ -109,12 +109,12 @@ export namespace nom::detail
 } // namespace nom::detail
 export namespace nom
 {
-    inline void from_toml(const toml::value& document, config_path& destination)
+    inline void from_toml(const toml::value& document, cfg_path& destination)
     {
-        destination = config_path(document.as_string());
+        destination = cfg_path(document.as_string());
     }
 
-    inline void to_toml(toml::value& document, const config_path& source)
+    inline void to_toml(toml::value& document, const cfg_path& source)
     {
         document = source.path;
     }

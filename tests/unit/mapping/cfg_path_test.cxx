@@ -8,21 +8,21 @@
 import std;
 import nom.toml_config;
 
-namespace config_path_test
+namespace cfg_path_test
 {
     struct capture_config
     {
-        nom::config_path destination;
+        nom::cfg_path destination;
     };
 
     NOM_TCONFIG(capture_config, destination)
-} // namespace config_path_test
+} // namespace cfg_path_test
 
 TEST_CASE("TOML path fields use the C++ home-prefix expansion")
 {
-    const nom::config_path expected{"~/feeds/../books"};
+    const nom::cfg_path expected{"~/feeds/../books"};
     const auto input = nom::tcfg::parse_config("destination = '~/feeds/../books'");
-    const auto config = toml::get<config_path_test::capture_config>(input);
+    const auto config = toml::get<cfg_path_test::capture_config>(input);
     REQUIRE(config.destination.path == expected.path);
     const toml::value written = config;
     REQUIRE(written.at("destination").as_string() == expected.path);
@@ -30,7 +30,7 @@ TEST_CASE("TOML path fields use the C++ home-prefix expansion")
 
 TEST_CASE("A non-string TOML value leaves an existing configuration path intact")
 {
-    nom::config_path path{"capture/original.gz"};
+    nom::cfg_path path{"capture/original.gz"};
     const toml::value invalid(17);
     REQUIRE_THROWS_AS(nom::tcfg::get_to(invalid, path), toml::type_error);
     REQUIRE(path.path == "capture/original.gz");

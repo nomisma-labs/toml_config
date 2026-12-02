@@ -14,4 +14,4 @@ nom_lib(toml_config IMPORT_STD
     PUBLIC_DEPS nom::config_types toml11::toml11
     PRIVATE_DEPS Boost::program_options)
 
-nom_install_package(TARGETS toml_config DEPENDENCIES "base 0.7" "toml11 4.4 CONFIG" Boost)
+nom_install_package(TARGETS toml_config DEPENDENCIES "base 0.8" "toml11 4.4 CONFIG" Boost)
