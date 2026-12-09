@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-09
+
+- Use `base` v0.11.0 for source and installed-package consumers. This release of `base` groups its public macro headers under `nom::base_headers`.
+
 ## [0.4.2] - 2026-12-09
 
 - Use `base` v0.10.0 for source and installed-package consumers.
