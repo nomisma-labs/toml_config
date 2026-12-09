@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-09
+
+- Use `base` v0.10.0 for source and installed-package consumers.
+
 ## [0.4.1] - 2026-12-02
 
 - Use `base` v0.9.0 for source and installed-package consumers.
