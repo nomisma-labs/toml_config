@@ -9,7 +9,7 @@ handle help, load and validate the config, then check or run the application.
 ## Build
 
 Run all commands in this README from the repository root. Follow the shared
-[toolchain requirements](../../docs/kit/build.md#toolchain), then:
+[toolchain requirements][toolchain], then:
 
 ```bash
 cmake --preset dev
@@ -17,7 +17,7 @@ cmake --build --preset dev --target config_args_example
 ```
 
 The executable is `build/dev/bin/config_args_example`. Its
-[TOML config](config/config_args_example.toml) is collected into
+[TOML config][config-args-example] is collected into
 `build/dev/config/config_args_example/config_args_example.toml`. This example
 uses an ordinary TOML file and does not register tcfg generation.
 
@@ -123,7 +123,7 @@ running the greetings. Use `--check-config=view` for TOML only or `-k silent` fo
 just `OK`. A bare `-k` defaults to `full` and leaves a following positional name
 such as `Alex` for the application. To use a name that matches a mode, put it after
 `--`, for example `-k -- view`. See
-[app/config binding](../../docs/toml_config/app_config_binding.md) for lookup
+[app/config binding][binding] for lookup
 precedence, environment selection, runtime variables, and override rules.
 
 ## Tests
@@ -140,3 +140,7 @@ interleaved and adjacent options, positional
 names and short flags, `--` preservation, help before config I/O, application
 errors before loading, all three check modes, and framework diagnostics. It uses temporary
 config files and runs the built executable through CTest.
+
+[toolchain]: ../../docs/kit/build.md#toolchain
+[config-args-example]: config/config_args_example.toml
+[binding]: ../../docs/toml_config/app_config_binding.md

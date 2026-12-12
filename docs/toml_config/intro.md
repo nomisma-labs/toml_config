@@ -21,7 +21,7 @@ conventions provide a starting point:
 3. The build system copies config files into the build directory, ready for use
    when running the app. Config generation can also be enabled when needed.
 4. Applications using the loader find their config according to the
-   [config resolution rules](app_config_binding.md#config-resolution).
+   [config resolution rules][config-resolution].
    You can also select a file explicitly with `--config FILE`.
 5. In C++, the `NOM_TCONFIG` macro declares the mapping between TOML fields and a
    config structure. The loader reads the TOML and maps its values into that structure.
@@ -58,15 +58,15 @@ flowchart LR
 ### 1. Define the config file
 
 The following walkthrough uses
-[config_workflow_example](../../apps/config_workflow_example/README.md). Use the same approach in your own app. Run
-commands from the repository root; see [Build](../../README.md#build) for initial setup.
+[config_workflow_example][workflow-example]. Use the same approach in your own app. Run
+commands from the repository root; see [Build][build] for initial setup.
 
 Choose the parameters your app needs and put them in a TOML file inside the app's
 `config/` folder. Name the file after the executable: an app named `hello` normally
 uses `config/hello.toml`.
 
 For `config_workflow_example`, the file is
-[apps/config_workflow_example/config/config_workflow_example.toml](../../apps/config_workflow_example/config/config_workflow_example.toml):
+[apps/config_workflow_example/config/config_workflow_example.toml][config-workflow-example]:
 
 ```toml
 endpoint = "https://example.test/feed"
@@ -120,9 +120,9 @@ For an executable named `<app>`, the loader looks for `<app>.toml`, then
 `<app>/<app>.toml`, within each search directory. Collection does not itself add
 the build directory to the runtime search path. An explicit `--config FILE`
 takes precedence over environment settings; see the
-[config resolution rules](app_config_binding.md#config-resolution)
+[config resolution rules][config-resolution]
 for the full lookup order. The
-[Bash helpers](app_config_binding.md#selecting-search-directories-in-bash)
+[Bash helpers][config-search]
 provide `cfg_set`, `cfg_add`, `cfg_print`, and `cfg_clear` for managing search
 directories in your shell.
 
@@ -198,9 +198,9 @@ This reports the config lookup and final TOML without starting the application.
 Use `--check-config=view` for TOML only, or `--check-config=silent` for just `OK`.
 A timeout of `0` fails
 validation. Overrides apply to this invocation and do not change the TOML file.
-See [TOML/C++ mapping](toml_cpp_mapping.md) for required fields,
+See [TOML/C++ mapping][mapping] for required fields,
 nested structures, and supported types, and
-[application integration](app_config_binding.md#application-integration)
+[application integration][application-integration]
 for the loading API.
 
 ## Advanced use : Structured configs and variants
@@ -213,9 +213,9 @@ loader can use.
 
 For example, you can organize connection and logging parameters separately, or
 derive development and production variants from a base config. Start with the
-[tcfg language guide](tcfg.md), then see
-[config generation](config_generation.md) for the Python tool and
-[build integration](build_system_integration.md) for generating
+[tcfg language guide][tcfg], then see
+[config generation][generation] for the Python tool and
+[build integration][build-integration] for generating
 configs through CMake. The generator needs Python 3.11+ and the standard library.
 
 ### Config generation
@@ -239,3 +239,14 @@ flowchart LR
 
 At startup, the application can load either the collected plain config or a
 generated config.
+
+[config-resolution]: app_config_binding.md#config-resolution
+[workflow-example]: ../../apps/config_workflow_example/README.md
+[build]: ../../README.md#build
+[config-workflow-example]: ../../apps/config_workflow_example/config/config_workflow_example.toml
+[config-search]: app_config_binding.md#selecting-search-directories-in-bash
+[mapping]: toml_cpp_mapping.md
+[application-integration]: app_config_binding.md#application-integration
+[tcfg]: tcfg.md
+[generation]: config_generation.md
+[build-integration]: build_system_integration.md

@@ -7,13 +7,13 @@ using the library through its installed CMake package.
 
 Startup remains in `main.cpp`: parse config arguments, load and validate
 the config, then initialize the application or exit through `--check-config`.
-See [md_capture](../md_capture/README.md) for a comprehensive config example that
+See [md_capture][md-capture] for a comprehensive config example that
 illustrates the tcfg language.
 
 ## Build
 
 Run all commands in this README from the repository root. Follow the shared
-[toolchain requirements](../../docs/kit/build.md#toolchain), then:
+[toolchain requirements][toolchain], then:
 
 ```bash
 cmake --preset dev
@@ -42,7 +42,7 @@ re-exports their format-independent module. All fields are defaulted or
 optional, so loading an empty TOML table succeeds. If config lookup finds no
 file, these C++ defaults also support hard-wired initialization.
 
-The ordinary [config_workflow_example.toml](config/config_workflow_example.toml) supplies the three
+The ordinary [config_workflow_example.toml][config-workflow-example] supplies the three
 defaulted values. The simulated application prints the timeout after initialization;
 `enabled` and `interface_name` illustrate mapping and are not used by its behavior.
 
@@ -85,12 +85,12 @@ Adjacent forms such as `--config=FILE` and `--set=/timeout_s=20` are also accept
 Unrecognized arguments print usage and exit with status 1. Config errors print
 their loading stage and exit with status 1; for example, setting `/timeout_s=0`
 fails root validation. The app has no application-specific options.
-See [app/config binding](../../docs/toml_config/app_config_binding.md) for lookup
+See [app/config binding][binding] for lookup
 precedence, environment selection, runtime variables, and override rules.
 
 ## Generated sections and CMake tests
 
-The [tcfg source](config/config_workflow_example_tcfg.toml) defines `dev`, which imports
+The [tcfg source][config-workflow-example-tcfg] defines `dev`, which imports
 the ordinary TOML file, and `prod`, which extends `dev` and changes `endpoint` to
 `https://example.test/production-feed` and `timeout_s` to `30`.
 
@@ -137,10 +137,10 @@ the real executable. It checks each section's timeout, config-key lookup through
 `NOM_CONFIG_DIR`, runtime substitutions and overrides, C++ defaults, generated help,
 short aliases, and all three check modes before initialization.
 Mapping and validation errors must report their context and prevent
-startup. The [consumer tests](../../tests/integration/library_usage/README.md)
+startup. The [consumer tests][consumer]
 also exercise generated configs through source and installed-package usage.
 
-See [build-system integration](../../docs/toml_config/build_system_integration.md)
+See [build-system integration][build-integration]
 for the helper API, aggregate config targets, cleanup, and installation.
 
 ## Install and run
@@ -158,3 +158,11 @@ NOM_CONFIG_DIR=../genconfig/prod build/dev/stage/bin/config_workflow_example --c
 The installed executable selects `../genconfig/prod/config_workflow_example.toml` relative to
 its own directory. Loading this generated TOML needs neither Python nor the tcfg
 source files. Use a fresh staging prefix to avoid files left by earlier installs.
+
+[md-capture]: ../md_capture/README.md
+[toolchain]: ../../docs/kit/build.md#toolchain
+[config-workflow-example]: config/config_workflow_example.toml
+[binding]: ../../docs/toml_config/app_config_binding.md
+[config-workflow-example-tcfg]: config/config_workflow_example_tcfg.toml
+[consumer]: ../../tests/integration/library_usage/README.md
+[build-integration]: ../../docs/toml_config/build_system_integration.md

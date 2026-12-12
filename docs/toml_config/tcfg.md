@@ -112,13 +112,13 @@ In tcfg-authored keys and values, the `tcfg:` marker is reserved for instruction
 and placeholders; using it as literal application text is unsupported. Unknown or
 malformed markers are errors. Imported ordinary TOML stays literal.
 
-See [app_tcfg.toml](examples/stucture_config/app_tcfg.toml) for an example with three
+See [app_tcfg.toml][structure-app-tcfg] for an example with three
 sections: `common`, `ci`, and `prod`. Each section defines an application config,
 although writing its output file may be suppressed. A section usually represents
 an environment (e.g. ci, prod) or a use case (e.g. sim, perf).
 
-The same folder contains [app.toml](examples/stucture_config/app.toml), the default
-application config, and [symbol.toml](examples/stucture_config/symbol.toml), the
+The same folder contains [app.toml][structure-app], the default
+application config, and [symbol.toml][structure-symbol], the
 symbol list imported by `prod`.
 
 The structure follows these rules:
@@ -142,13 +142,13 @@ The structure follows these rules:
    only the current section and are not inherited. An explicit `tcfg.gen_file`
    selects its output filename; when omitted in a derived section, the filename
    is inherited from its parent. See
-   [output filenames](#output-filenames-default-inherited-and-explicit) for the
+   [output filenames][output-filenames] for the
    default naming rule. `tcfg.name`, `tcfg.extend`, and `tcfg.gen_file` are literal
    strings and do not support placeholders.
 4. **Property imports.** A tcfg-authored property value such as
    `"tcfg:import symbol.toml:/symbols"` imports TOML data at that property before merging
    it into the inherited/imported configuration. Imported ordinary TOML remains
-   literal data during generation. [Fragment imports](#import-a-fragment-of-a-toml-file)
+   literal data during generation. [Fragment imports][import-fragment]
    select a value within a donor file.
 5. **Config generation.** `tcfg.generate` is a boolean that defaults to `true` for
    each section. Setting it to `false` suppresses that section's output file, while
@@ -186,20 +186,20 @@ generator invocation selects the actual output location.
 
 The examples introduce the mechanisms in this order:
 
-1. [In-place config with an explicit output name](#in-place-config-with-an-explicit-output-name)
-1. [Import a TOML config](#import-a-toml-config)
-1. [Import a fragment of a TOML file](#import-a-fragment-of-a-toml-file)
-1. [Output filenames: default, inherited and explicit](#output-filenames-default-inherited-and-explicit)
-1. [Extend a section](#extend-a-section)
-1. [Merge inherited and local parameters](#merge-inherited-and-local-parameters)
-1. [Merge several TOML files into an extended section](#merge-several-toml-files-into-an-extended-section)
-1. [Delete a key and override a value](#delete-a-key-and-override-a-value)
-1. [Override with imported content](#override-with-imported-content)
-1. [Illustrate all basic mechanisms in one example](#complete-example)
+1. [In-place config with an explicit output name][in-place]
+1. [Import a TOML config][import-config]
+1. [Import a fragment of a TOML file][import-fragment]
+1. [Output filenames: default, inherited and explicit][output-filenames]
+1. [Extend a section][extend-a-section]
+1. [Merge inherited and local parameters][merge-parameters]
+1. [Merge several TOML files into an extended section][merge-files]
+1. [Delete a key and override a value][delete-override]
+1. [Override with imported content][import-override]
+1. [Illustrate all basic mechanisms in one example][complete-example]
 
 ### In-place config with an explicit output name
 
-The [app_tcfg.toml](examples/mech_01_config/app_tcfg.toml) example defines a complete
+The [app_tcfg.toml][example-1-app-tcfg] example defines a complete
 application config directly in a single section. All application values are
 written in place alongside the section's `tcfg` metadata.
 
@@ -211,26 +211,26 @@ The source file uses the single-section form. Placing that section under
 `[[sections]]` and prefixing its table headers with `sections.` has the same meaning. Resolving the section produces one TOML table
 containing the application settings, with the `tcfg` metadata removed.
 `tcfg.generate` is omitted, so it defaults to `true`. The expected output is shown in
-[genconfig/app.toml](examples/mech_01_config/genconfig/app.toml).
+[genconfig/app.toml][example-1-output].
 
 ### Import a TOML config
 
-In [app_tcfg.toml](examples/mech_02_config/app_tcfg.toml), the single `dev` section
+In [app_tcfg.toml][example-2-app-tcfg], the single `dev` section
 has `tcfg.import` set to `"app.toml"`. This is equivalent to `["app.toml"]`; an
 array supports merging several whole TOML tables in order. Relative import paths
 are resolved from the tcfg source file's directory, so the input is the adjacent
-[app.toml](examples/mech_02_config/app.toml).
+[app.toml][example-2-app].
 
 The section has no local application properties. Its expected output,
-[genconfig/app.toml](examples/mech_02_config/genconfig/app.toml), therefore contains
+[genconfig/app.toml][example-2-output], therefore contains
 the same application data as the imported file. The source and output share a
 filename but live in different locations. The source is also a complete config
 that the application can use directly.
 
 ### Import a fragment of a TOML file
 
-[app_tcfg.toml](examples/mech_03_config/app_tcfg.toml) imports two arrays from
-[markets.toml](examples/mech_03_config/markets.toml), a donor containing separate
+[app_tcfg.toml][example-3-app-tcfg] imports two arrays from
+[markets.toml][example-3-markets], a donor containing separate
 `spot` and `perps` settings:
 
 | Destination property | Import instruction | Selected value |
@@ -248,7 +248,7 @@ After expanding generation placeholders, split the import argument (the text aft
 `tcfg:import`) at its first `:`. The colon is reserved and cannot appear in donor
 file paths; any later colons belong to the config pointer.
 
-The **config pointer** applies [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)
+The **config pointer** applies [RFC 6901][rfc6901]
 token syntax to the parsed TOML tree: tables supply named members and arrays supply
 zero-based elements. This is an addressing convention, not a conversion to JSON.
 `/spot/symbols/0` selects the first array element. In property names, `~1`
@@ -265,10 +265,10 @@ import `symbol.toml:/symbols`; importing the whole file would import the table.
 
 The selected arrays become the property values before the local section is
 merged. The unrelated `perps` settings do not enter the application config.
-See [genconfig/app.toml](examples/mech_03_config/genconfig/app.toml).
+See [genconfig/app.toml][example-3-output].
 
 Fragment imports are also useful for keeping generation-time values in a separate
-TOML map. In the same example, [values.toml](examples/mech_03_config/values.toml)
+TOML map. In the same example, [values.toml][example-3-values]
 holds `log_level` and `timeout_s`. `tcfg:import values.toml:/log_level` supplies
 `log.level`, while `tcfg:import values.toml:/timeout_s` supplies `connection.timeout_s`.
 The generator copies these values into the output as a string and a number,
@@ -283,19 +283,19 @@ placeholders are resolved when the application loads the config.
 
 ### Output filenames: default, inherited and explicit
 
-[app_tcfg.toml](examples/mech_04_config/app_tcfg.toml) illustrates three naming
+[app_tcfg.toml][example-4-app-tcfg] illustrates three naming
 cases. The default filename comes from the source filename: replace the
 `_tcfg.toml` suffix with `.toml`. Thus `app_tcfg.toml` defaults to `app.toml`.
 For a source passed explicitly with another suffix, retain its full basename.
 Names are nonempty literal strings; output section paths and filenames must remain
 relative and cannot contain NUL or `..` path components. Output containment and
-collision checks are defined by [generation](config_generation.md#inputs-and-outputs).
+collision checks are defined by [generation][inputs-and-outputs].
 
 | Section | Filename rule | Expected output |
 |---|---|---|
-| `dev` | No `tcfg.gen_file`; use the source-derived default | [dev/app.toml](examples/mech_04_config/genconfig/dev/app.toml) |
-| `ci` | No `tcfg.gen_file`; inherit the parent's filename | [ci/app.toml](examples/mech_04_config/genconfig/ci/app.toml) |
-| `prod` | Explicit `tcfg.gen_file` is `capture.toml` | [prod/capture.toml](examples/mech_04_config/genconfig/prod/capture.toml) |
+| `dev` | No `tcfg.gen_file`; use the source-derived default | [dev/app.toml][example-4-dev] |
+| `ci` | No `tcfg.gen_file`; inherit the parent's filename | [ci/app.toml][example-4-ci] |
+| `prod` | Explicit `tcfg.gen_file` is `capture.toml` | [prod/capture.toml][example-4-prod] |
 
 An explicit filename takes precedence over an inherited filename. Importing a
 file supplies application data; its filename does not change the section's output
@@ -304,22 +304,22 @@ their filenames differ.
 
 ### Extend a section
 
-In [app_tcfg.toml](examples/mech_05_config/app_tcfg.toml), `ci` extends `base`,
+In [app_tcfg.toml][example-5-app-tcfg], `ci` extends `base`,
 and `prod` extends `ci`. Both derived sections contain only `tcfg` metadata.
 Their application settings and output filenames are inherited unchanged.
 
-Compare [base/app.toml](examples/mech_05_config/genconfig/base/app.toml),
-[ci/app.toml](examples/mech_05_config/genconfig/ci/app.toml), and
-[prod/app.toml](examples/mech_05_config/genconfig/prod/app.toml): all three have the
+Compare [base/app.toml][example-5-base],
+[ci/app.toml][example-5-ci], and
+[prod/app.toml][example-5-prod]: all three have the
 same contents. Each derived section has exactly one parent, and that parent appears
 earlier in the source array.
 
 ### Merge inherited and local parameters
 
-[app_tcfg.toml](examples/mech_06_config/app_tcfg.toml) starts with a `base` config
+[app_tcfg.toml][example-6-app-tcfg] starts with a `base` config
 and changes selected settings in `ci`. Compare
-[base/app.toml](examples/mech_06_config/genconfig/base/app.toml) with
-[ci/app.toml](examples/mech_06_config/genconfig/ci/app.toml):
+[base/app.toml][example-6-base] with
+[ci/app.toml][example-6-ci]:
 
 - `log.level` changes from `debug` to `warn`.
 - `log.file.name` changes to `ci.log`, while the inherited `rotationSize` remains.
@@ -333,9 +333,9 @@ unchanged, so other sections can still inherit the original values.
 
 ### Merge several TOML files into an extended section
 
-In [app_tcfg.toml](examples/mech_07_config/app_tcfg.toml), `ci` extends `base`,
-then imports [connection.toml](examples/mech_07_config/connection.toml) and
-[deployment.toml](examples/mech_07_config/deployment.toml), in that order.
+In [app_tcfg.toml][example-7-app-tcfg], `ci` extends `base`,
+then imports [connection.toml][example-7-connection] and
+[deployment.toml][example-7-deployment], in that order.
 Local properties are applied last.
 
 The value of `connection.timeout_s` shows the precedence:
@@ -349,8 +349,8 @@ The value of `connection.timeout_s` shows the precedence:
 
 The final config keeps the address from `connection.toml`, the log filename from
 `deployment.toml`, and the local log level `error`. Other inherited values remain.
-See [base/app.toml](examples/mech_07_config/genconfig/base/app.toml) and
-[ci/app.toml](examples/mech_07_config/genconfig/ci/app.toml).
+See [base/app.toml][example-7-base] and
+[ci/app.toml][example-7-ci].
 
 This is still single inheritance: `ci` has one parent section. The import list
 adds ordinary TOML data sources to that inherited configuration. Consider that
@@ -364,7 +364,7 @@ structured, then multiple import can create a mess.
 
 ### Delete a key and override a value
 
-[app_tcfg.toml](examples/mech_08_config/app_tcfg.toml) applies two instructions
+[app_tcfg.toml][example-8-app-tcfg] applies two instructions
 while merging `ci` into its inherited application config:
 
 - `log.file` has the value `"tcfg:delete"`, removing that property. The inherited
@@ -373,8 +373,8 @@ while merging `ci` into its inherited application config:
   replacement object. The inherited `snapshot` property disappears because the
   replacement contains only `symbols` and `channels`.
 
-Compare [base/app.toml](examples/mech_08_config/genconfig/base/app.toml) with
-[ci/app.toml](examples/mech_08_config/genconfig/ci/app.toml).
+Compare [base/app.toml][example-8-base] with
+[ci/app.toml][example-8-ci].
 
 `tcfg:delete` operates on a table property. Deleting a missing property is an
 error. It cannot delete an array element or the application root. TOML has no
@@ -400,19 +400,19 @@ is written to the generated config.
 
 ### Override with imported content
 
-[app_tcfg.toml](examples/mech_09_config/app_tcfg.toml) uses an import instruction
+[app_tcfg.toml][example-9-app-tcfg] uses an import instruction
 as the value inside a `tcfg:override` wrapper:
 
 | Section | Replacement source | Expected output |
 |---|---|---|
-| `base` | Initial in-place settings | [base/app.toml](examples/mech_09_config/genconfig/base/app.toml) |
-| `ci` | `tcfg:import subscription.toml` | [ci/app.toml](examples/mech_09_config/genconfig/ci/app.toml) |
-| `prod` | `tcfg:import markets.toml:/perps` | [prod/app.toml](examples/mech_09_config/genconfig/prod/app.toml) |
+| `base` | Initial in-place settings | [base/app.toml][example-9-base] |
+| `ci` | `tcfg:import subscription.toml` | [ci/app.toml][example-9-ci] |
+| `prod` | `tcfg:import markets.toml:/perps` | [prod/app.toml][example-9-prod] |
 
 The `ci` replacement comes from the complete
-[subscription.toml](examples/mech_09_config/subscription.toml) document. The
+[subscription.toml][example-9-subscription] document. The
 `prod` replacement comes from the `perps` object inside
-[markets.toml](examples/mech_09_config/markets.toml).
+[markets.toml][example-9-markets].
 
 First resolve the import, including its pointer if present. Then assign the
 result as the complete `subscription` value. The inherited `snapshot` property
@@ -421,30 +421,30 @@ object are also resolved before that object is assigned.
 
 ### Complete example
 
-[md_capture_tcfg.toml](../../apps/md_capture/config/md_capture_tcfg.toml) brings the
-mechanisms together for the [motivating example](#motivating-example).
-The [md_capture application](../../apps/md_capture/README.md) loads these
+[md_capture_tcfg.toml][md-capture-tcfg] brings the
+mechanisms together for the [motivating example][motivating-example].
+The [md_capture application][md-capture] loads these
 configs into C++, validates them, and illustrates the resulting capture settings.
 The application and this guide share the inputs in its `config/` directory;
 the expected generated outputs remain linked below.
 
 The input files separate the responsibilities:
 
-- [md_capture.toml](../../apps/md_capture/config/md_capture.toml) contains a complete
+- [md_capture.toml][capture-config] contains a complete
   development config with literal values. It can be used without generation.
-- [connection.toml](../../apps/md_capture/config/connection.toml) supplies the current
+- [connection.toml][connection] supplies the current
   connection settings shared by deployed variants.
-- [deployment.toml](../../apps/md_capture/config/deployment.toml) supplies deployment
+- [deployment.toml][deployment] supplies deployment
   logging settings and the market-data output path.
-- [symbols.toml](../../apps/md_capture/config/symbols.toml) supplies separate symbol
+- [symbols.toml][symbols] supplies separate symbol
   lists for ordinary spot capture and liquidation capture.
 
 | Section | How it is assembled | Expected output |
 |---|---|---|
-| `base` | Import the complete development config | [base/md_capture.toml](examples/complete_config/genconfig/base/md_capture.toml) |
-| `ci` | Extend `base`; import connection and deployment settings | [ci/md_capture.toml](examples/complete_config/genconfig/ci/md_capture.toml) |
-| `prod` | Extend `ci`; import `/spot` from the symbol lists | [prod/md_capture.toml](examples/complete_config/genconfig/prod/md_capture.toml) |
-| `prod-liquidation` | Extend `prod`; restore the old connection, replace the subscription, and adjust logging | [prod-liquidation/md_capture_liquidation.toml](examples/complete_config/genconfig/prod-liquidation/md_capture_liquidation.toml) |
+| `base` | Import the complete development config | [base/md_capture.toml][capture-config-2] |
+| `ci` | Extend `base`; import connection and deployment settings | [ci/md_capture.toml][capture-config-3] |
+| `prod` | Extend `ci`; import `/spot` from the symbol lists | [prod/md_capture.toml][capture-config-4] |
+| `prod-liquidation` | Extend `prod`; restore the old connection, replace the subscription, and adjust logging | [prod-liquidation/md_capture_liquidation.toml][complete-prod-liquidation] |
 
 For the liquidation exception, `connection` is overridden by importing the
 `/connection` fragment of the development config. This restores the old settings
@@ -456,7 +456,7 @@ path. The other variants retain their own resolved settings.
 ## Advanced tcfg generation topics
 
 1. Suppress config generation with `tcfg.generate = false`; see the
-   [structure rules and example](#structure-of-tcfg-file).
+   [structure rules and example][structure-of-tcfg-file].
    The section remains available for inheritance, but the flag is not inherited.
    This property is useful if you created a "service" config section - which is not
    supposed to have an associated environment or use case, but it's used by other
@@ -503,7 +503,7 @@ When loading a TOML config file, the application follows this order:
 3. Apply command-line overrides.
 4. Perform TOML/C++ mapping and application validation.
 
-For [hard-wired config](app_config_binding.md#hard-wired-config), command-line
+For [hard-wired config][hard-wired-config], command-line
 overrides target the TOML serialized from the initialized C++ config.
 
 Each stage must succeed before the next begins. An unset required environment
@@ -535,7 +535,7 @@ All such cases can be done by updating the app config and restarting the app (or
     The app accepts `--set <config-pointer>=<value>` to replace an existing TOML value.
     A missing target is an error. These overrides run after placeholder substitution,
     so command-line values take precedence. Value conversion and ordered mapping
-    probes follow [loading and overrides](app_config_binding.md#loading-and-overrides).
+    probes follow [loading and overrides][loading-and-overrides].
 
 ### TOML values and portability
 
@@ -570,5 +570,70 @@ numbers. A missing variable fails, while a present empty string is valid. Insert
 text is not reparsed as a directive or recursively expanded. Runtime placeholders
 are forbidden in import paths, which must be resolved before application startup.
 
-The syntax baseline follows the [TOML 1.0 specification](https://toml.io/en/v1.0.0);
+The syntax baseline follows the [TOML 1.0 specification][toml-1-0-specification];
 the profile above is the framework's cross-parser contract.
+
+[structure-app-tcfg]: examples/stucture_config/app_tcfg.toml
+[structure-app]: examples/stucture_config/app.toml
+[structure-symbol]: examples/stucture_config/symbol.toml
+[output-filenames]: #output-filenames-default-inherited-and-explicit
+[import-fragment]: #import-a-fragment-of-a-toml-file
+[in-place]: #in-place-config-with-an-explicit-output-name
+[import-config]: #import-a-toml-config
+[extend-a-section]: #extend-a-section
+[merge-parameters]: #merge-inherited-and-local-parameters
+[merge-files]: #merge-several-toml-files-into-an-extended-section
+[delete-override]: #delete-a-key-and-override-a-value
+[import-override]: #override-with-imported-content
+[complete-example]: #complete-example
+[example-1-app-tcfg]: examples/mech_01_config/app_tcfg.toml
+[example-1-output]: examples/mech_01_config/genconfig/app.toml
+[example-2-app-tcfg]: examples/mech_02_config/app_tcfg.toml
+[example-2-app]: examples/mech_02_config/app.toml
+[example-2-output]: examples/mech_02_config/genconfig/app.toml
+[example-3-app-tcfg]: examples/mech_03_config/app_tcfg.toml
+[example-3-markets]: examples/mech_03_config/markets.toml
+[rfc6901]: https://www.rfc-editor.org/rfc/rfc6901
+[example-3-output]: examples/mech_03_config/genconfig/app.toml
+[example-3-values]: examples/mech_03_config/values.toml
+[example-4-app-tcfg]: examples/mech_04_config/app_tcfg.toml
+[inputs-and-outputs]: config_generation.md#inputs-and-outputs
+[example-4-dev]: examples/mech_04_config/genconfig/dev/app.toml
+[example-4-ci]: examples/mech_04_config/genconfig/ci/app.toml
+[example-4-prod]: examples/mech_04_config/genconfig/prod/capture.toml
+[example-5-app-tcfg]: examples/mech_05_config/app_tcfg.toml
+[example-5-base]: examples/mech_05_config/genconfig/base/app.toml
+[example-5-ci]: examples/mech_05_config/genconfig/ci/app.toml
+[example-5-prod]: examples/mech_05_config/genconfig/prod/app.toml
+[example-6-app-tcfg]: examples/mech_06_config/app_tcfg.toml
+[example-6-base]: examples/mech_06_config/genconfig/base/app.toml
+[example-6-ci]: examples/mech_06_config/genconfig/ci/app.toml
+[example-7-app-tcfg]: examples/mech_07_config/app_tcfg.toml
+[example-7-connection]: examples/mech_07_config/connection.toml
+[example-7-deployment]: examples/mech_07_config/deployment.toml
+[example-7-base]: examples/mech_07_config/genconfig/base/app.toml
+[example-7-ci]: examples/mech_07_config/genconfig/ci/app.toml
+[example-8-app-tcfg]: examples/mech_08_config/app_tcfg.toml
+[example-8-base]: examples/mech_08_config/genconfig/base/app.toml
+[example-8-ci]: examples/mech_08_config/genconfig/ci/app.toml
+[example-9-app-tcfg]: examples/mech_09_config/app_tcfg.toml
+[example-9-base]: examples/mech_09_config/genconfig/base/app.toml
+[example-9-ci]: examples/mech_09_config/genconfig/ci/app.toml
+[example-9-prod]: examples/mech_09_config/genconfig/prod/app.toml
+[example-9-subscription]: examples/mech_09_config/subscription.toml
+[example-9-markets]: examples/mech_09_config/markets.toml
+[md-capture-tcfg]: ../../apps/md_capture/config/md_capture_tcfg.toml
+[motivating-example]: #motivating-example
+[md-capture]: ../../apps/md_capture/README.md
+[capture-config]: ../../apps/md_capture/config/md_capture.toml
+[connection]: ../../apps/md_capture/config/connection.toml
+[deployment]: ../../apps/md_capture/config/deployment.toml
+[symbols]: ../../apps/md_capture/config/symbols.toml
+[capture-config-2]: examples/complete_config/genconfig/base/md_capture.toml
+[capture-config-3]: examples/complete_config/genconfig/ci/md_capture.toml
+[capture-config-4]: examples/complete_config/genconfig/prod/md_capture.toml
+[complete-prod-liquidation]: examples/complete_config/genconfig/prod-liquidation/md_capture_liquidation.toml
+[structure-of-tcfg-file]: #structure-of-tcfg-file
+[hard-wired-config]: app_config_binding.md#hard-wired-config
+[loading-and-overrides]: app_config_binding.md#loading-and-overrides
+[toml-1-0-specification]: https://toml.io/en/v1.0.0

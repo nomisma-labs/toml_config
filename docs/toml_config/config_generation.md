@@ -1,11 +1,11 @@
 # Config generation
 
 `tcfggen.py` produces application TOML from tcfg sources. It can run directly or
-through the [build system](build_system_integration.md), using Python 3.11+ and
+through the [build system][build-integration], using Python 3.11+ and
 the standard library. `tomllib` reads TOML; a repository-owned deterministic writer
 emits TOML 1.0 because the standard library has no TOML writer. No Python package
-installation is needed for this tool. See [Python's tomllib reference](https://docs.python.org/3.11/library/tomllib.html).
-The [tcfg definition](tcfg.md) owns the language rules.
+installation is needed for this tool. See [Python's tomllib reference][python-tomllib-reference].
+The [tcfg definition][tcfg] owns the language rules.
 
 ## Inputs and outputs
 
@@ -73,7 +73,7 @@ python3 tools/toml_config/tcfggen.py --input-dir build/dev/config --app md_captu
     --config prod --output-dir build/dev/genconfig
 ```
 
-To generate directly from the [complete example](../../apps/md_capture/config/md_capture_tcfg.toml):
+To generate directly from the [complete example][md-capture-tcfg]:
 
 ```bash
 python3 tools/toml_config/tcfggen.py \
@@ -90,13 +90,13 @@ omit both `--app` and `--config` from the first command.
 
 The generator checks metadata and inheritance for every section, then resolves
 imports and instructions only for selected sections and their ancestors using
-the merge rules in [tcfg.md](tcfg.md). Unrelated sections do not require their
+the merge rules in [tcfg.md][tcfg]. Unrelated sections do not require their
 donor files or generation variables to be available. `tcfg.name`, `tcfg.extend`,
 and `tcfg.gen_file` are literal strings; they do not support placeholders.
 Relative imports are resolved from the source file's directory. Imported ordinary
 TOML stays literal during generation.
 Fragment references use `file.toml:/pointer`; see the
-[fragment import rules](tcfg.md#import-a-fragment-of-a-toml-file).
+[fragment import rules][import-fragment].
 
 `{tcfg:gen-var NAME}` is resolved during generation; an unset variable is an error.
 `{tcfg:run-var NAME}` remains in the output for substitution when loading the config.
@@ -111,7 +111,7 @@ in tcfg-authored content, and failed delete/override operations stop generation.
 Diagnostics identify the source file, section, and property or import involved.
 Return zero on success, nonzero on failure; do not substitute empty objects for
 failed imports or publish a partially resolved config. Validate values against the
-[shared TOML profile](tcfg.md#toml-values-and-portability), including signed integer
+[shared TOML profile][toml-values-and-portability], including signed integer
 bounds that Python's unbounded `int` does not enforce automatically.
 
 Resolve and check all selected results before publishing them. Use temporary files
@@ -121,14 +121,14 @@ must not make older files appear to be current successful results.
 
 Each file replacement is atomic; the complete output set is not a filesystem
 transaction. A publication failure returns nonzero and removes temporary files,
-but completed replacements may remain. The [build integration](build_system_integration.md#build-sequence)
+but completed replacements may remain. The [build integration][build-sequence]
 owns success records and removal of stale outputs; the standalone CLI leaves
 unselected or previously generated files in place.
 
 `--list` reads metadata and resolves output names without evaluating application
 values or environment placeholders. Without a section filter it reports all
 sections, including suppressed ones. It supports build planning and deployment
-selection; it is not application validation. The [C++ loader](app_config_binding.md)
+selection; it is not application validation. The [C++ loader][binding]
 performs runtime substitution, overrides, mapping, and validation.
 
 ## Python API
@@ -173,3 +173,12 @@ normal CTest workflow:
 python3 -m unittest discover -s tests/unit/tcfg -p '*_test.py' -v
 python3 -m unittest discover -s tests/integration/tcfggen -p '*_test.py' -v
 ```
+
+[build-integration]: build_system_integration.md
+[python-tomllib-reference]: https://docs.python.org/3.11/library/tomllib.html
+[tcfg]: tcfg.md
+[md-capture-tcfg]: ../../apps/md_capture/config/md_capture_tcfg.toml
+[import-fragment]: tcfg.md#import-a-fragment-of-a-toml-file
+[toml-values-and-portability]: tcfg.md#toml-values-and-portability
+[build-sequence]: build_system_integration.md#build-sequence
+[binding]: app_config_binding.md

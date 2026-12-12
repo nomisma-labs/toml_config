@@ -1,12 +1,12 @@
 # Implementation details using toml11
 
 This document describes the use of toml11 for the
-[Nomisma mapping contract](toml_cpp_mapping.md). The dependency baseline is the
+[Nomisma mapping contract][mapping]. The dependency baseline is the
 repository's pinned toml11 4.4.0. `<toml_config/toml11.h>` includes the native
 library and is also included by `config.h`. Textual dependency and macro headers
 come before module imports.
 
-The [config types design note](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types_design.md)
+The [config types design note][config-design]
 explains why the special types exist and how common C++ data is separated from
 format mapping. The `base` dependency's `nom.config_types` module owns the types;
 `nom.toml_config` supplies their TOML converters and re-exports the common module.
@@ -62,7 +62,7 @@ Toml11 4.4.0 has no native equivalent of an in-place `get_to()` operation for
 application structures and no `WITH_DEFAULT` structure macro. Use `NOM_TCONFIG`
 for application configs: it preserves the initialized destination, checks enabled
 member types, and supplies the presence policies below. The native facility
-boundaries are documented by [toml11](https://toruniina.github.io/toml11/docs/reference/conversion/).
+boundaries are documented by [toml11][toml11].
 
 ## Config-enabled types
 
@@ -83,7 +83,7 @@ recursively to wrappers and container elements.
 
 All common types have aliases in `nom::cfg_types`; both spellings name the same
 types. Standard-library aliases remain usable under their original names. The
-[type guide](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md)
+[type guide][type-guide]
 lists their definitions. Plain numeric members such as `int`, `unsigned`, and
 `double` are not enabled; use the checked wrappers.
 
@@ -100,7 +100,7 @@ with explicit conversion; no implicit date-to-string or timezone conversion occu
 ## Mapping and custom converters
 
 Include `<toml_config/config.h>` and import `nom.toml_config`, as shown in the
-[usage example](toml_cpp_mapping.md#declaring-a-config). Link `nom::toml_config`.
+[usage example][declaring-a-config]. Link `nom::toml_config`.
 Its public dependency on `nom::config_types` supplies the common module. The
 installed package finds `base` and toml11; consumers use
 `find_package(toml_config CONFIG REQUIRED)` and link the same target.
@@ -139,7 +139,7 @@ return-by-value conversion, `get_to()` assigns the converted result; preserving
 existing nested defaults requires an in-place `from_toml` implementation. Supply
 one conversion route per type so precedence is unambiguous. Renamed keys and
 domain types represented by scalars or collections use custom converters. Use
-[`NOM_TCONFIG_ENUM`](toml_cpp_mapping.md#enum-mapping) for string enums.
+[`NOM_TCONFIG_ENUM`][enum-mapping] for string enums.
 
 Conversions must reject invalid representations before information is lost.
 Direct mapping propagates mapping/converter exceptions. `get_to()` may modify its
@@ -220,7 +220,7 @@ negative integers. `cfg_double` accepts integers and floats, permits ordinary
 floating-point rounding, and requires a finite result. It rejects nonfinite values
 on serialization as well as deserialization.
 
-The parser/writer must enforce the [shared TOML profile](tcfg.md#toml-values-and-portability)
+The parser/writer must enforce the [shared TOML profile][toml-values-and-portability]
 before custom conversion. This includes integer bounds, explicit nonfinite float
 handling, and temporal normalization. Parsing or serializing a date does not
 implicitly convert it to a string. Keep these source-value checks separate from
@@ -236,4 +236,13 @@ precompiled mode with `TOML11_COMPILE_SOURCES` propagated to consumers; its comp
 adapter owns dependency headers, archive, package files, and license installation.
 Source and installed consumer tests exercise module/header use, common config types,
 custom application mappings, and compile-time rejection of unsupported members.
-See [TODO.md](../../TODO.md) for validation evidence.
+See [TODO.md][todo] for validation evidence.
+
+[mapping]: toml_cpp_mapping.md
+[config-design]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types_design.md
+[toml11]: https://toruniina.github.io/toml11/docs/reference/conversion/
+[type-guide]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md
+[declaring-a-config]: toml_cpp_mapping.md#declaring-a-config
+[enum-mapping]: toml_cpp_mapping.md#enum-mapping
+[toml-values-and-portability]: tcfg.md#toml-values-and-portability
+[todo]: ../../TODO.md

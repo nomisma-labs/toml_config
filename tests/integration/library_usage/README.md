@@ -21,7 +21,7 @@ The consumer's model imports only `nom.config_types`, supplied transitively by t
 hard-wired loading, and command-line parsing. Separate compile-failure tests reject
 unsupported config member types.
 
-A CTest fixture runs `tcfggen.py` on [consumer_tcfg.toml](consumer_tcfg.toml).
+A CTest fixture runs `tcfggen.py` on [consumer_tcfg.toml][consumer-tcfg].
 The consumer also checks generated help and normalized check output through
 `print_config_help()` and `print_config_check()`.
 It loads the generated files through `parse_config_arguments()` and
@@ -32,3 +32,5 @@ message. Selecting either loading test also runs its generation fixture.
 The generator comes from this repository as test tooling. In package mode the C++
 consumer uses the installed library, headers, and module interfaces; these tests do
 not require installation of the generator or generation-specific CMake helpers.
+
+[consumer-tcfg]: consumer_tcfg.toml
